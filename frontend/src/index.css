@@ -138,3 +138,28 @@ button,.btn,.filter-pill,.row-actions button,.ledger-actions button{touch-action
   .dropdown.notifications{right:-48px;width:min(340px,calc(100vw - 24px))}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.btn,.card{transition:none!important}}
+
+/* PWA install banner and iOS Add to Home Screen guidance */
+.pwa-install-banner{display:none}
+.pwa-help-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(7,22,36,.58);backdrop-filter:blur(4px)}
+.pwa-help-modal{position:relative;width:min(430px,100%);padding:28px 24px 22px;border:1px solid #dfe9ee;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(5,22,36,.25);color:#18334b}
+.pwa-help-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:10px;background:#f1f5f7;color:#52697d;display:grid;place-items:center}
+.pwa-help-symbol{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#e5f7f1;color:#087e69}
+.pwa-help-modal h2{font-size:20px;margin:18px 0 7px}
+.pwa-help-modal>p{font-size:13px;line-height:1.55;color:#718198;margin:0 0 20px}
+.pwa-help-modal ol{list-style:none;display:grid;gap:15px;padding:0;margin:0 0 20px}
+.pwa-help-modal li{display:flex;gap:12px;align-items:flex-start}
+.pwa-help-modal li>span{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#102b46;color:#fff;font-size:12px;font-weight:800}
+.pwa-help-modal li div{display:grid;gap:4px}
+.pwa-help-modal li b{font-size:13px}
+.pwa-help-modal li small{font-size:12px;line-height:1.5;color:#718198}
+@media(max-width:800px){
+  .pwa-install-banner{position:fixed;z-index:900;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid rgba(255,255,255,.8);border-radius:15px;background:rgba(255,255,255,.97);box-shadow:0 10px 35px rgba(16,43,70,.18);backdrop-filter:blur(12px)}
+  .pwa-install-copy{display:flex;align-items:center;gap:10px;min-width:0}
+  .pwa-install-copy>span:last-child{display:grid;gap:3px;min-width:0}
+  .pwa-install-copy b{font-size:13px;color:#102b46}
+  .pwa-install-copy small{font-size:10px;line-height:1.35;color:#718198}
+  .pwa-install-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:#102b46;color:#55d6be}
+  .pwa-install-button{min-height:42px;padding:9px 13px;white-space:nowrap}
+  body:has(.pwa-install-banner) .content{padding-bottom:100px}
+}
