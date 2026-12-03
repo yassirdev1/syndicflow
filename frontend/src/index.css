@@ -90,3 +90,51 @@ tbody tr:hover{background:rgba(16,185,129,.055);cursor:pointer}
 .ledger-heading-actions{display:grid;gap:10px;justify-items:end;min-width:min(360px,100%)}
 .ledger-create-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:650px){.ledger-heading-actions{width:100%;min-width:0;justify-items:stretch}.ledger-create-actions{justify-content:stretch}.ledger-create-actions .btn{flex:1}}
+
+/* Mobile navigation, touch targets and responsive data surfaces */
+.mobile-menu-toggle,.drawer-close{display:none}
+.drawer-backdrop{display:none}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:640px}
+button,.btn,.filter-pill,.row-actions button,.ledger-actions button{touch-action:manipulation}
+@media(max-width:800px){
+  .app{display:block;min-height:100vh}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(292px,86vw);height:100dvh;min-height:100vh;z-index:1001;overflow-y:auto;transform:translateX(-105%);transition:transform .24s ease;box-shadow:18px 0 48px rgba(10,27,43,.22);display:flex}
+  .sidebar.sidebar-open{transform:translateX(0)}
+  .sidebar-brand-row{display:flex;align-items:center;justify-content:space-between}
+  .drawer-close{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:0;border-radius:10px;background:#21445f;color:#fff}
+  .drawer-backdrop{display:block;position:fixed;inset:0;z-index:1000;border:0;border-radius:0;background:rgba(8,22,36,.48)}
+  .mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #e1e8ef;border-radius:10px;background:#fff;color:#24415b}
+  .topbar{min-height:66px;height:auto;padding:10px 16px;gap:10px}
+  .topbar .crumb{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .header-actions{gap:8px}
+  .content{padding:22px 16px}
+  .panel{padding:17px}
+  .btn{min-height:44px;padding:11px 13px}
+  .row-actions button,.ledger-actions button{min-width:42px;min-height:42px}
+  .filter-pill{min-height:40px;padding:9px 13px}
+  .admin-tabs{scrollbar-width:thin}
+  .admin-row-actions{min-width:250px}
+}
+@media(max-width:520px){
+  .topbar{padding:9px 12px}
+  .topbar .header-actions .btn{padding:9px 10px;font-size:12px}
+  .content{padding:18px 12px}
+  .heading h1{font-size:23px;line-height:1.2}
+  .heading-actions{display:grid;grid-template-columns:1fr;width:100%}
+  .heading-actions .btn{width:100%}
+  .stats,.admin-kpis,.ledger-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:14px}
+  .stat-value{font-size:19px;overflow-wrap:anywhere}
+  .panel-head{align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .admin-filters{grid-template-columns:1fr}
+  .tenant-admin-actions{display:grid;grid-template-columns:1fr;width:100%}
+  .tenant-admin-actions .btn{width:100%}
+  .overview-facts{grid-template-columns:1fr 1fr}
+  .ledger-create-actions{display:grid;grid-template-columns:1fr}
+  .ledger-create-actions .btn{width:100%}
+  .ledger-modal,.modal-panel{padding:18px}
+  .auth-card{padding:24px 18px}
+  .dropdown.notifications{right:-48px;width:min(340px,calc(100vw - 24px))}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.btn,.card{transition:none!important}}

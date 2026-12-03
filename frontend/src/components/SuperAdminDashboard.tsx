@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { LogOut, Eye, Ban, CheckCircle2, ArrowLeft, Plus, Search, FileText, Building2, CreditCard, Archive, Pencil, RefreshCw } from 'lucide-react'
+import { LogOut, Eye, Ban, CheckCircle2, ArrowLeft, Plus, Search, FileText, Building2, CreditCard, Archive, Pencil, RefreshCw, Menu, X } from 'lucide-react'
 import { api } from '../api'
 import ResidenceLedger from './ResidenceLedger'
 
@@ -35,6 +35,7 @@ export default function SuperAdminDashboard({user,onLogout}:{user:PlatformUser;o
  const [workspace,setWorkspace]=useState<Workspace|null>(null)
  const [busy,setBusy]=useState<number|null>(null)
  const [error,setError]=useState('')
+ const [drawerOpen,setDrawerOpen]=useState(false)
  const [view,setView]=useState<View>('syndics')
  const [tab,setTab]=useState<Tab>('overview')
  const [search,setSearch]=useState('')
@@ -71,14 +72,14 @@ export default function SuperAdminDashboard({user,onLogout}:{user:PlatformUser;o
  </div>
 
  return <div className="app">
-  <aside className="sidebar"><div className="brand">syndic<span>flow</span></div><div className="side-label">Administration plateforme</div>
+  {drawerOpen&&<button className="drawer-backdrop" aria-label="Fermer le menu" onClick={()=>setDrawerOpen(false)}/>}<aside className={`sidebar ${drawerOpen?'sidebar-open':''}`}><div className="sidebar-brand-row"><div className="brand">syndic<span>flow</span></div><button className="drawer-close" aria-label="Fermer le menu" onClick={()=>setDrawerOpen(false)}><X size={19}/></button></div><div className="side-label">Administration plateforme</div>
    <div className="nav">
-    <button className={view==='syndics'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('syndics');setExpiringOnly(false);void load();window.history.pushState({},'','/super-admin')}}><Building2 size={17}/> Syndics</button>
-    <button className={view==='subscriptions'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('subscriptions');setExpiringOnly(false);void load();window.history.pushState({},'','/super-admin')}}><CreditCard size={17}/> Abonnements</button>
-    <button className={view==='audit'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('audit');window.history.pushState({},'','/super-admin')}}><FileText size={17}/> Audit Logs</button>
+    <button className={view==='syndics'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('syndics');setExpiringOnly(false);void load();window.history.pushState({},'','/super-admin');setDrawerOpen(false)}}><Building2 size={17}/> Syndics</button>
+    <button className={view==='subscriptions'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('subscriptions');setExpiringOnly(false);void load();window.history.pushState({},'','/super-admin');setDrawerOpen(false)}}><CreditCard size={17}/> Abonnements</button>
+    <button className={view==='audit'&&!workspace?'active':''} onClick={()=>{setWorkspace(null);setView('audit');window.history.pushState({},'','/super-admin');setDrawerOpen(false)}}><FileText size={17}/> Audit Logs</button>
    </div><div className="sidebar-foot">PLATFORM OWNER<br/>ACCÈS GLOBAL<br/><b>Super Admin</b></div>
   </aside>
-  <main className="main"><header className="topbar"><div className="crumb">SyndicFlow <span>›</span> {workspace?workspace.tenant.name:view==='audit'?'Audit Logs':view==='subscriptions'?'Abonnements':'Syndics'}</div><div className="header-actions"><div className="profile"><div className="avatar">{user.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div className="profile-label">{user.name}<small>Super Admin · {user.email}</small></div></div><button className="btn outline" onClick={onLogout}><LogOut size={15}/> Déconnexion</button></div></header>
+  <main className="main"><header className="topbar"><button className="mobile-menu-toggle" aria-label="Ouvrir le menu" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(true)}><Menu size={20}/></button><div className="crumb">SyndicFlow <span>›</span> {workspace?workspace.tenant.name:view==='audit'?'Audit Logs':view==='subscriptions'?'Abonnements':'Syndics'}</div><div className="header-actions"><div className="profile"><div className="avatar">{user.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div className="profile-label">{user.name}<small>Super Admin · {user.email}</small></div></div><button className="btn outline" onClick={onLogout}><LogOut size={15}/> Déconnexion</button></div></header>
    <section className="content">{error&&<div className="alert error">{error}<button onClick={()=>setError('')}>×</button></div>}
     {workspace?<>
      {tenantHeader}
