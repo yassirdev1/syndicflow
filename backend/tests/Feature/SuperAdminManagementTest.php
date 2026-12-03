@@ -44,5 +44,5 @@ it('audits tenant inspection and archives tenants with soft deletes', function (
     $this->getJson('/api/v1/super-admin/audit-logs')->assertOk()->assertJsonCount(1, 'logs')->assertJsonPath('logs.0.action', 'tenant.inspected');
     $this->deleteJson('/api/v1/super-admin/tenants/'.$tenant->id, ['confirmation' => 'ARCHIVER'])->assertOk();
     expect(Tenant::withTrashed()->find($tenant->id)?->trashed())->toBeTrue();
-    $this->getJson('/api/v1/super-admin/overview')->assertJsonCount(0,'tenants');
+    $this->getJson('/api/v1/super-admin/overview')->assertJsonCount(0, 'tenants');
 });

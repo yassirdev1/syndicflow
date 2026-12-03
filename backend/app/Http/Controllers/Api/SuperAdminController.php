@@ -113,7 +113,7 @@ class SuperAdminController extends Controller
 
     public function auditLogs(Request $request)
     {
-        $logs = DB::table('audit_logs as a')->leftJoin('users as u', 'u.id', '=', 'a.actor_user_id')->leftJoin('tenants as t','t.id','=','a.tenant_id')
+        $logs = DB::table('audit_logs as a')->leftJoin('users as u', 'u.id', '=', 'a.actor_user_id')->leftJoin('tenants as t', 't.id', '=', 'a.tenant_id')
             ->orderByDesc('a.created_at')->limit(300)->get(['a.id', 'a.action', 'a.metadata', 'a.ip_address', 'a.created_at', 'u.name as actor_name', 'u.email as actor_email', 't.name as tenant_name']);
 
         return response()->json(['logs' => $logs]);

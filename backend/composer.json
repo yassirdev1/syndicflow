@@ -33,7 +33,7 @@
   },
   "scripts": {
     "test": "@php artisan test",
-    "lint": "pint --test",
+    "lint": "pint --test --cache-file=storage/framework/cache/pint-check.cache",
     "analyse": "phpstan analyse --memory-limit=1G",
     "format": "pint"
   },
