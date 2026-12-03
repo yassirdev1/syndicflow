@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ResidenceLedgerController;
 use App\Http\Controllers\Api\SuperAdminController;

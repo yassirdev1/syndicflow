@@ -34,14 +34,19 @@
   "scripts": {
     "test": "@php artisan test",
     "lint": "pint --test",
-    "analyse": "phpstan analyse --memory-limit=1G"
+    "analyse": "phpstan analyse --memory-limit=1G",
+    "format": "pint"
   },
   "config": {
     "optimize-autoloader": true,
     "preferred-install": "dist",
     "sort-packages": true,
-    "audit": { "block-insecure": true },
-    "allow-plugins": { "pestphp/pest-plugin": true }
+    "audit": {
+      "block-insecure": true
+    },
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    }
   },
   "minimum-stability": "stable",
   "prefer-stable": true

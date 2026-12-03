@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -28,16 +28,16 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => ['Identifiants invalides.']]);
         }
 
         $request->session()->regenerate();
         $user = $request->user();
 
-        if (!$user->is_super_admin && $user->tenant_id) {
+        if (! $user->is_super_admin && $user->tenant_id) {
             $tenant = Tenant::find($user->tenant_id);
-            if (!$tenant || $tenant->subscription_status === 'suspended') {
+            if (! $tenant || $tenant->subscription_status === 'suspended') {
                 Auth::logout();
                 $request->session()->invalidate();
                 throw ValidationException::withMessages(['email' => ['Cet espace syndic est suspendu. Contactez le support.']]);
@@ -120,7 +120,7 @@ class AuthController extends Controller
 
     public function team(Request $request)
     {
-        abort_unless($request->user()->role === 'admin' && !$request->user()->is_super_admin, 403);
+        abort_unless($request->user()->role === 'admin' && ! $request->user()->is_super_admin, 403);
 
         return response()->json([
             'users' => User::query()->where('tenant_id', $request->user()->tenant_id)
@@ -131,7 +131,7 @@ class AuthController extends Controller
     public function addTeamMember(Request $request)
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-        abort_unless($request->user()->role === 'admin' && !$request->user()->is_super_admin, 403);
+        abort_unless($request->user()->role === 'admin' && ! $request->user()->is_super_admin, 403);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],

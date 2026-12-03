@@ -44,4 +44,3 @@ it('prevents a syndic from creating lots in another tenant residence', function 
         'owner_name' => 'Someone',
     ])->assertNotFound();
 });
-

@@ -99,6 +99,9 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'super_admin_password' => env('SUPER_ADMIN_PASSWORD'),
+    'demo_user_password' => env('DEMO_USER_PASSWORD'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', env('APP_PREVIOUS_KEYS', ''))

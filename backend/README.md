@@ -7,6 +7,7 @@ Laravel 12 REST API, Sanctum SPA cookie auth, MySQL 8 and Dompdf.
     Copy-Item .env.example .env
     composer install
     php artisan key:generate
+    # Configure DB_* plus unique SUPER_ADMIN_PASSWORD and DEMO_USER_PASSWORD in .env
     # Create database syndicflow in MySQL
     php artisan migrate --seed
     php artisan test
@@ -14,9 +15,8 @@ Laravel 12 REST API, Sanctum SPA cookie auth, MySQL 8 and Dompdf.
 Start API: php artisan serve --host=localhost --port=8000
 
 ## Seeded accounts
-- admin@atlas-syndic.test / SyndicFlow!2026
-- admin@rabat-gestion.test / SyndicFlow!2026
-- compta@atlas-syndic.test / SyndicFlow!2026
+
+Demo tenant accounts are seeded with the local-only `DEMO_USER_PASSWORD` value from `backend/.env`. No reusable demo password is published in this repository. Set a strong unique value locally and never reuse it in production.
 
 ## API
 - POST /api/v1/login and /api/v1/register

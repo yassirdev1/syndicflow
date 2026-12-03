@@ -1,4 +1,4 @@
-# Secrets and local environment files
+# Environment files and secrets
 .env
 .env.*
 !.env.example
@@ -6,21 +6,41 @@
 **/.env.*
 !**/.env.example
 
-# PHP / Laravel
-/backend/vendor/
-/backend/storage/*.key
-/backend/bootstrap/cache/*.php
-/backend/storage/framework/cache/*
-/backend/storage/framework/sessions/*
-/backend/storage/framework/views/*
-/backend/storage/logs/*
+# Dependencies
+**/node_modules/
+**/vendor/
 
-# Frontend
-/frontend/node_modules/
-/frontend/dist/
-/frontend/.vite/
+# Laravel runtime, caches and generated files
+backend/.phpunit.cache/
+backend/.phpunit.result.cache
+backend/bootstrap/cache/*.php
+backend/storage/*.key
+backend/storage/framework/cache/**
+backend/storage/framework/sessions/**
+backend/storage/framework/views/**
+backend/storage/logs/**
+backend/public/build/
+backend/public/hot
 
-# Infrastructure / OS
-/infra/mysql_data/
+# Frontend build and tool caches
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+frontend/*.tsbuildinfo
+
+# Logs and package-manager noise
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local infrastructure data
+infra/mysql_data/
+
+# OS and editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+.fleet/

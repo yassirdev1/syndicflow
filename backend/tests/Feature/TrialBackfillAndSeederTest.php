@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\Tenant;
-use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
@@ -48,11 +48,10 @@ it('does not overwrite demo tenant subscription status when seeders run again', 
     $_ENV['SUPER_ADMIN_PASSWORD'] = 'local-test-seeder-password';
     $_SERVER['SUPER_ADMIN_PASSWORD'] = 'local-test-seeder-password';
 
-    $this->seed(Database\Seeders\DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
     $tenant = Tenant::where('slug', 'atlas-syndic')->firstOrFail();
     $tenant->update(['subscription_status' => 'active']);
-    $this->seed(Database\Seeders\DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
 
     expect($tenant->fresh()->subscription_status)->toBe('active');
 });
-

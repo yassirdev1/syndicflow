@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ResidenceLedgerController extends Controller
 {
@@ -13,13 +13,13 @@ class ResidenceLedgerController extends Controller
     {
         $user = $request->user();
         $query = DB::table('residences')->where('id', $residence);
-        if (!$user->is_super_admin) {
+        if (! $user->is_super_admin) {
             abort_unless(in_array($user->role, ['admin', 'accountant'], true), 403);
             abort_unless(DB::table('tenants')->where('id', $user->tenant_id)->whereIn('subscription_status', ['trial', 'active'])->exists(), 403, 'Abonnement suspendu.');
             $query->where('tenant_id', $user->tenant_id);
         }
         $res = $query->first();
-        abort_unless($res, 404);
+        abort_if($res === null, 404);
         $tenantId = (int) $res->tenant_id;
 
         $lots = DB::table('lots as l')
@@ -82,10 +82,12 @@ class ResidenceLedgerController extends Controller
                 'method' => $p->method, 'payer_type' => $p->payer_type, 'paid_by_name' => $p->paid_by_name,
                 'paid_by_phone' => $p->paid_by_phone, 'amount_centimes' => (int) $p->allocated_centimes,
             ])->all();
+
             return $lot;
         });
 
         $allItems = $items->flatten(1);
+
         return response()->json([
             'residence' => ['id' => $res->id, 'name' => $res->name, 'city' => $res->city],
             'stats' => [
@@ -102,7 +104,7 @@ class ResidenceLedgerController extends Controller
 
     public function updateOccupancy(Request $request, int $lot)
     {
-        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && !$request->user()->is_super_admin, 403);
+        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && ! $request->user()->is_super_admin, 403);
         $data = $request->validate([
             'occupancy_status' => ['required', 'in:owner_occupied,rented,vacant'],
             'renter_name' => ['nullable', 'string', 'max:255'],
@@ -121,13 +123,14 @@ class ResidenceLedgerController extends Controller
             'payer_type' => $data['occupancy_status'] === 'rented' ? $data['payer_type'] : 'owner',
             'updated_at' => now(),
         ]);
-        abort_unless($updated, 404);
+        abort_if($updated === 0, 404);
+
         return response()->json(['message' => 'Occupation du lot mise à jour.']);
     }
 
     public function storeResidence(Request $request)
     {
-        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && !$request->user()->is_super_admin, 403);
+        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && ! $request->user()->is_super_admin, 403);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -151,7 +154,7 @@ class ResidenceLedgerController extends Controller
 
     public function storeLot(Request $request)
     {
-        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && !$request->user()->is_super_admin, 403);
+        abort_unless(in_array($request->user()->role, ['admin', 'accountant'], true) && ! $request->user()->is_super_admin, 403);
 
         $data = $request->validate([
             'residence_id' => ['required', 'integer'],
@@ -165,20 +168,20 @@ class ResidenceLedgerController extends Controller
         $tenantId = (int) $request->user()->tenant_id;
         $result = DB::transaction(function () use ($data, $tenantId) {
             $residence = DB::table('residences')->where('tenant_id', $tenantId)->where('id', $data['residence_id'])->lockForUpdate()->first();
-            abort_unless($residence, 404);
+            abort_if($residence === null, 404);
             if (DB::table('lots')->where('tenant_id', $tenantId)->where('residence_id', $residence->id)->where('reference', trim($data['reference']))->exists()) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['reference' => ['Cette référence de lot existe déjà dans cette résidence.']]);
+                throw ValidationException::withMessages(['reference' => ['Cette référence de lot existe déjà dans cette résidence.']]);
             }
 
             $ownerQuery = DB::table('owners')->where('tenant_id', $tenantId);
-            if (!empty($data['owner_email'])) {
+            if (! empty($data['owner_email'])) {
                 $ownerQuery->whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($data['owner_email']))]);
             } else {
                 $ownerQuery->whereRaw('LOWER(TRIM(full_name)) = ?', [strtolower(trim($data['owner_name']))])
                     ->where('phone', $data['owner_phone'] ?? null);
             }
             $ownerId = $ownerQuery->value('id');
-            if (!$ownerId) {
+            if (! $ownerId) {
                 $ownerId = DB::table('owners')->insertGetId([
                     'tenant_id' => $tenantId,
                     'full_name' => trim($data['owner_name']),
@@ -213,6 +216,4 @@ class ResidenceLedgerController extends Controller
 
         return response()->json($result, 201);
     }
-
-
 }

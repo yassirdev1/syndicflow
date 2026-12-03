@@ -1,150 +1,170 @@
 # SyndicFlow
 
-**Multi-tenant Copropriété SaaS for Moroccan property managers (syndics).**
+[![CI](https://github.com/yassirdev1/syndicflow/actions/workflows/ci.yml/badge.svg)](https://github.com/yassirdev1/syndicflow/actions/workflows/ci.yml) [![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/) [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)](https://web.dev/explore/progressive-web-apps)
 
-SyndicFlow is a web platform for Moroccan syndic offices to manage residences, lots, copropriétaires, charge calls and payments in one tenant-isolated workspace. It addresses a familiar operational problem: residence information, Excel files, payment follow-up and owner communication are often scattered across spreadsheets and manual processes. SyndicFlow brings those workflows together while preserving a separate data boundary for each syndic.
+**A multi-tenant property-management workspace for Moroccan syndic offices.** SyndicFlow brings residence and lot records, charge calls, payments and owner follow-up into one tenant-scoped web application with an installable mobile PWA.
 
-> **Project status:** Working local MVP with desktop web and installable PWA experiences. Pilot-market context: Salé, Rabat, Témara and Casablanca. Complete security, legal, privacy and operational reviews before handling real customer data or deploying to production.
+> **Project status:** Portfolio / MVP project. The repository includes local development and test infrastructure; it is not presented as a security-audited or production-operated SaaS. Complete deployment, privacy, backup, monitoring and security reviews before processing real customer data.
 
-## Product Screenshots
+## Screenshots
 
-### Desktop Web
+### Desktop
 
-| Workspace | Preview |
+| Syndic dashboard | Super Admin overview |
 |---|---|
-| **Super Admin — tenant inspection** | ![Super Admin tenant inspection](docs/screenshots/web-super-admin-inspection.jpg) |
-| **Syndic dashboard** | ![Syndic dashboard](docs/screenshots/web-dashboard.jpg) |
-| **Super Admin — platform overview** | ![Super Admin overview](docs/screenshots/web-super-admin-overview.jpg) |
-| **Plan management modal** | ![Plan management modal](docs/screenshots/web-plan-modal.jpg) |
-| **Copropriétaires directory** | ![Copropriétaires directory](docs/screenshots/web-coproprietaires.jpg) |
-| **Appels de fonds and payments** | ![Charge calls and payments](docs/screenshots/web-appels-paiements.jpg) |
-| **Platform audit logs** | ![Audit logs](docs/screenshots/web-audit-logs.jpg) |
+| ![Syndic dashboard](docs/screenshots/web-dashboard.jpg) | ![Super Admin overview](docs/screenshots/web-super-admin-overview.jpg) |
 
-### Mobile PWA — iPhone / Android
-
-The mobile screenshots show the responsive interface at phone-sized viewports. SyndicFlow includes PWA install metadata and a service worker; API and Sanctum requests remain network-only.
-
-| Mobile experience | Preview |
+| Residence and payments | Tenant inspection |
 |---|---|
-| **Sign-in screen** | ![Mobile login](docs/screenshots/mobile-login.jpg) |
-| **Super Admin workspace** | ![Mobile Super Admin](docs/screenshots/mobile-super-admin.jpg) |
-| **Residence ledger** | ![Mobile residence ledger](docs/screenshots/mobile-residence-ledger.jpg) |
-| **Mobile filters** | ![Mobile filters](docs/screenshots/mobile-filters.jpg) |
-| **Navigation drawer** | ![Mobile navigation drawer](docs/screenshots/mobile-navigation-drawer.jpg) |
-| **Syndic dashboard** | ![Mobile dashboard](docs/screenshots/mobile-dashboard.jpg) |
+| ![Appels and payments](docs/screenshots/web-appels-paiements.jpg) | ![Tenant inspection](docs/screenshots/web-super-admin-inspection.jpg) |
 
-## Core Features
+### Mobile PWA
 
-- **Multi-tenancy:** isolated syndic workspaces, tenant-scoped records, tenant-aware policies and cross-tenant access tests.
-- **Residence and lot management:** residences, lots, owners, occupancy details and tantièmes, with CSV/XLSX import workflows.
-- **Centimes ledger:** MAD amounts stored as integer centimes; payment allocations and outstanding balances are calculated without floating-point persistence.
-- **Appels de fonds:** charge-call creation and deterministic distribution by lot tantièmes, including largest-remainder handling.
-- **Payments and PDF receipts:** payment recording, allocation history, numbered references and downloadable receipt PDFs.
-- **Owner follow-up:** WhatsApp and email reminder links, with prepared reminders logged by the application.
-- **Suivi par Résidence:** residence-level view of lots, owners/occupants, payment status, due amounts and receipts.
-- **Super Admin:** platform-wide tenant overview, trial/subscription and plan management, tenant inspection and audit logs.
-- **Team access:** tenant team roles for syndic administration, accounting and copropriétaire access.
-- **Installable PWA:** responsive phone layouts, app manifest, branded icons and offline fallback; API/auth endpoints are not cached.
+| Mobile dashboard | Residence ledger | Super Admin |
+|---|---|---|
+| ![Mobile dashboard](docs/screenshots/mobile-dashboard.jpg) | ![Mobile residence ledger](docs/screenshots/mobile-residence-ledger.jpg) | ![Mobile Super Admin](docs/screenshots/mobile-super-admin.jpg) |
 
-## Tech Stack
+Additional captures are available in [`docs/screenshots/`](docs/screenshots/).
 
-| Layer | Technologies |
+## Implemented capabilities
+
+The following capabilities are represented by the current API routes, controllers, models, migrations, frontend and feature tests:
+
+- **Tenant workspaces:** tenant-linked records, tenant-aware access controls and cross-tenant isolation tests.
+- **Residence and lot operations:** create residences and lots, manage occupancy, and import residence data from CSV/XLSX.
+- **Charge calls:** generate calls and allocate charges across lots using tanti?mes.
+- **Payments and receipts:** record payments, allocate them to charge-call items, and render receipt PDFs.
+- **Residence ledger:** view residence-level lot, occupancy and payment information.
+- **Owner follow-up:** prepare WhatsApp/email reminders and track application notifications.
+- **Team access:** authenticated team-member management within a tenant workspace.
+- **Platform administration:** Super Admin overview, tenant creation and inspection, subscription/plan changes, archiving and audit logs.
+- **Installable PWA:** manifest, branded app icons, service worker and offline fallback. API and Sanctum routes are excluded from service-worker caching.
+
+## Technology
+
+| Area | Implementation |
 |---|---|
-| Backend | PHP 8.2+, Laravel 12, Sanctum 4 |
-| Frontend | React, TypeScript, Vite, Tailwind CSS |
-| Data | MySQL 8, Eloquent ORM |
-| Authentication | Sanctum SPA cookie authentication |
-| UI data/forms | TanStack Query, React Hook Form, Zod |
-| Documents/import | Dompdf, browser-side XLSX parsing |
-| Quality | Pest, PHPUnit, Larastan/PHPStan, Laravel Pint |
-| Delivery | GitHub Actions; Docker Compose, Nginx, PHP-FPM, MySQL and Redis infrastructure |
+| API | PHP 8.2+, Laravel 12, Laravel Sanctum |
+| Web client | React 19, TypeScript, Vite 8, Tailwind CSS 4 |
+| Client data / UI | TanStack Query, Lucide React, Recharts |
+| Import | `read-excel-file` |
+| Persistence | MySQL (development/test configuration also supports SQLite) |
+| PDF | Dompdf |
+| Quality | Pest 3, PHPUnit 11, Laravel Pint, Larastan / PHPStan, Oxlint, TypeScript |
+| Local infrastructure | Docker Compose, Nginx, PHP-FPM, MySQL 8.4 and Redis |
+| CI | GitHub Actions; Dependabot configuration |
 
-## Architecture Overview
+## Architecture at a glance
 
-SyndicFlow uses a single relational database with tenant ownership enforced at multiple layers. Tenant-owned rows carry `tenant_id`; the authenticated membership determines tenant context, and policies/service boundaries validate referenced records. The browser must never be trusted to choose its own tenant.
+- `backend/` is a Laravel JSON API. Authenticated browser sessions use Sanctum; tenant-only routes are grouped behind tenant subscription middleware, while platform routes require Super Admin authorization.
+- `frontend/` is a React SPA. Its Vite development and preview servers proxy `/api` and `/sanctum` to the local Laravel server; same-origin relative API paths also support tunnel and reverse-proxy deployments.
+- Tenant ownership is represented through `tenant_id` relationships and enforced by application authorization/scoping. Financial amounts are persisted as integer centimes.
+- The PWA service worker uses network-only handling for `/api/**` and `/sanctum/**`; application API responses and authentication endpoints are not treated as offline cache data.
 
-Financial records use integer MAD centimes. Payments and allocations are append-only; corrections should be represented as compensating movements rather than rewriting financial history.
+### Repository layout
 
-The backend exposes a Laravel API consumed by the React SPA. Sanctum cookie authentication is configured for same-origin API access, including HTTPS tunnel deployments. The PWA service worker uses network-only handling for `/api/**` and `/sanctum/**`.
+```text
+backend/
+  app/                 Controllers, middleware, models, policies and services
+  database/            Migrations, factories and seeders
+  routes/              API and web routes
+  tests/               Pest feature and unit tests
+frontend/
+  src/                 React application, API client and UI components
+  public/              PWA icons and offline fallback
+  vite.config.ts       Vite, PWA plugin and local API proxies
+docs/
+  adr/                 Architecture decision records
+  screenshots/         Desktop and mobile product captures
+infra/
+  docker-compose.yml   Local PHP-FPM, Nginx, MySQL and Redis stack
+  nginx/               Nginx virtual-host configuration
+  php/                 PHP-FPM image definition
+.github/
+  workflows/           Continuous integration
+```
 
-### Architecture Decision Records
+Architecture decisions: [multi-tenancy](docs/adr/0001-multi-tenancy.md) ? [financial precision](docs/adr/0002-financial-precision.md) ? [thin-slice delivery](docs/adr/0003-thin-slice.md) ? [Laravel security](docs/adr/0004-laravel-security.md).
 
-- [ADR 0001 — Single database with tenant_id isolation](docs/adr/0001-multi-tenancy.md)
-- [ADR 0002 — Integer-centime financial amounts and append-only movements](docs/adr/0002-financial-precision.md)
-- [ADR 0003 — Validate the thin slice before expanding scope](docs/adr/0003-thin-slice.md)
-- [ADR 0004 — Laravel version and dependency security](docs/adr/0004-laravel-security.md)
+## Requirements
 
-## Local Development Setup
-
-### Prerequisites
-
-- PHP 8.2 or newer with the Laravel-required extensions
+- PHP 8.2+ with Laravel-required extensions (including PDO SQLite for tests and PDO MySQL for MySQL)
 - Composer 2
 - Node.js 22 and npm
-- MySQL 8
+- MySQL 8 for the standard local backend setup
 - Git
+- Docker Desktop / Docker Engine only if using the optional Compose stack
 
-### 1. Backend
+## Local development
 
-Open PowerShell from the repository root:
+Commands below use PowerShell from the repository root.
+
+### 1. Configure the backend
 
 ```powershell
-cd backend
+Set-Location backend
 Copy-Item .env.example .env
 composer install
 php artisan key:generate
 ```
 
-Create a MySQL database named `syndicflow`, then configure `backend/.env` with the local database credentials. Set the required local `SUPER_ADMIN_PASSWORD` before seeding; do not commit `.env` or real credentials.
+Edit `backend/.env` and set your local database connection plus strong, unique `SUPER_ADMIN_PASSWORD` and `DEMO_USER_PASSWORD` values. Create the configured MySQL database before migrating. Keep `.env` private; never commit it or paste real credentials into issue reports.
 
 ```powershell
 php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-The API health endpoint is available at `http://127.0.0.1:8000/api/v1/health`.
+The API health check is `http://127.0.0.1:8000/api/v1/health`.
 
-### 2. Frontend
+### 2. Configure and run the frontend
 
 In a second terminal:
 
 ```powershell
-cd frontend
+Set-Location frontend
+Copy-Item .env.example .env
 npm ci
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Keep `VITE_API_URL` empty for same-origin relative API paths through the Vite proxy during local development. Do not replace the working proxy configuration with a phone-localhost URL.
+Open `http://127.0.0.1:5173`. For the local Vite proxy, leave `VITE_API_URL` empty. Do not set it to `127.0.0.1` when opening the site from a phone; the browser should use same-origin `/api` and `/sanctum` paths.
 
-### 3. Tests and quality checks
+### 3. Quality checks
 
-Backend feature tests use an isolated SQLite test database:
+Backend, from `backend/`:
 
 ```powershell
-cd backend
-php artisan test
-composer audit
-composer lint
-composer analyse
+composer lint       # Laravel Pint, check-only
+composer analyse    # Larastan / PHPStan
+composer test       # Pest / PHPUnit
+composer audit      # Composer dependency advisories
 ```
 
-Frontend checks:
+Frontend, from `frontend/`:
 
 ```powershell
-cd frontend
 npm ci
-npm run lint
-npm run build
+npm run lint        # Oxlint
+npm run typecheck   # TypeScript project build check
+npm run build       # Typecheck + Vite production build
+npm audit --audit-level=high
 ```
 
-**Verified project snapshot:** 21 Pest tests passed (119 assertions) in the latest recorded local run; the frontend production build completed successfully. Larastan is included as a development dependency and can be run with `composer analyse`. GitHub Actions workflows separately run backend tests/security audit and frontend install/audit/build on relevant changes.
+The CI workflow runs the same lint, static-analysis, test, dependency-audit and production-build stages on pushes and pull requests.
 
-## Docker Compose (Backend Infrastructure)
+## Docker Compose (optional backend stack)
 
-The supplied Compose stack runs PHP-FPM, Nginx, MySQL 8.4 and Redis. It serves the Laravel backend/API through Nginx on port 8080; the Vite frontend is still started separately using the frontend instructions above.
+The supplied Compose file starts the Laravel PHP-FPM container, Nginx, MySQL 8.4 and Redis. The React/Vite frontend is run separately with the frontend instructions above.
 
-1. Create `backend/.env` from `.env.example` and set the database host to `mysql`, database name `syndicflow`, user `syndicflow`, and the same password supplied as `DB_PASSWORD` to Compose.
-2. From the repository root, start the services:
+1. Copy the root Compose variables template and set unique local-only passwords:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+2. Create/configure `backend/.env` from `backend/.env.example`. Set `DB_HOST=mysql`, `DB_DATABASE=syndicflow`, `DB_USERNAME=syndicflow` and `DB_PASSWORD` to the same value as the root Compose `DB_PASSWORD`. Set a unique `DB_ROOT_PASSWORD` in the root `.env`. Set both backend seeder passwords in `backend/.env` before running `db:seed`.
+3. Start the backend infrastructure from the repository root:
 
 ```powershell
 docker compose -f infra/docker-compose.yml up -d --build
@@ -153,43 +173,27 @@ docker compose -f infra/docker-compose.yml exec app php artisan key:generate
 docker compose -f infra/docker-compose.yml exec app php artisan migrate --seed
 ```
 
-3. Check the Laravel API through [http://localhost:8080](http://localhost:8080) and run the Vite frontend separately.
+Nginx exposes the API on `http://localhost:8080`; MySQL and Redis are published on local ports `3307` and `6380`. This Compose setup is for local development, not a complete production deployment. Production requires hardened secrets, HTTPS, secure proxy/session configuration, persistent storage, backups, monitoring and a frontend hosting/reverse-proxy plan.
 
-Compose defaults are for local development only. Replace all default credentials, configure HTTPS, trusted proxy/session/CORS settings, backups, monitoring and a production frontend hosting strategy before deployment.
+## Configuration and secrets
 
-## Local Demo Accounts
+- `backend/.env.example` documents Laravel, database, session, mail, Sanctum and Super Admin configuration keys with local placeholders.
+- `frontend/.env.example` documents the optional `VITE_API_URL`; keep it empty for same-origin Vite proxy usage.
+- Root `.env.example` contains only local Docker Compose database password variables.
+- `.env` files, dependency directories, caches, logs and build outputs are ignored by Git. Never store production secrets in Vite `VITE_*` variables because they are exposed to the browser bundle.
 
-| Tenant | Email | Password |
-|---|---|---|
-| Atlas Syndic (Salé) | `admin@atlas-syndic.test` | `SyndicFlow!2026` |
-| Rabat Gestion (Rabat) | `admin@rabat-gestion.test` | `SyndicFlow!2026` |
+## Security and financial invariants
 
-These are local seeded demo accounts only. They belong to separate tenants and are intended to demonstrate tenant isolation. Never reuse these credentials in a shared or production environment. The Super Admin password is supplied locally through `SUPER_ADMIN_PASSWORD` and is intentionally not documented here.
+- Resolve tenant context from the authenticated user/session, not from a client-supplied tenant identifier.
+- Keep tenant-owned reads and writes tenant-scoped and validate referenced records at authorization boundaries.
+- Persist MAD values as integer centimes; avoid floating-point persistence for money.
+- Treat payment allocations as auditable financial records; use corrective entries rather than silently rewriting historical movements.
+- Keep API and Sanctum traffic network-only in the service worker.
 
-## Data and Financial Invariants
+## Scope
 
-- Persist monetary values as integer MAD centimes; do not persist floats.
-- Allocate charge calls using integer arithmetic and deterministic remainder distribution.
-- Payments and payment allocations are append-only; correct mistakes with compensating entries.
-- Every tenant-owned record must be scoped by the authenticated tenant.
-- Derive tenant identity from authenticated membership, never from a client-supplied `tenant_id`.
-- Validate tenant ownership for every referenced record and every read/write boundary.
+This repository is an MVP/portfolio implementation. Features such as online payment processing, electronic voting, full statutory accounting, production-grade observability and managed backup/restore are not claimed as implemented here. Review the current routes, tests and ADRs when assessing scope.
 
-## Current Scope and Roadmap Boundaries
+## License
 
-The current MVP focuses on residence/lot management, calls for funds, payment recording, receipt generation, reminders and platform administration. Online payment processing, AG voting and full accounting are intentionally deferred until paid-pilot validation and the required legal/operational review.
-
-## Repository Layout
-
-```text
-backend/             Laravel API, models, policies, migrations and Pest tests
-frontend/            React SPA, PWA assets and responsive UI
-docs/adr/            Architecture Decision Records
-docs/screenshots/    Optimized desktop and mobile product screenshots
-infra/               Docker Compose, Nginx and PHP-FPM configuration
-.github/workflows/   Backend and frontend CI workflows
-```
-
----
-
-Built as a Moroccan B2B SaaS MVP focused on secure syndic operations, financial traceability and a practical mobile experience.
+The backend Composer project declares the MIT license. A repository-wide license file should be added before treating the entire multi-language repository as formally licensed.
