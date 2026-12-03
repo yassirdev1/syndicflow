@@ -1,0 +1,25 @@
+/* Mobile overflow guards and stacked data cards */
+html,body,#root{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+.app,.main,.content,.panel,.ledger-page,.ledger-heading,.ledger-toolbar,.stats,.tenant-admin-header{min-width:0;max-width:100%}
+.main,.content,.panel,.ledger-page{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.admin-filters{display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+.admin-filters .search-field{flex:1 1 240px;min-width:min(100%,220px)}
+.admin-filters>select{flex:1 1 150px;min-width:0;min-height:44px}
+.tenant-mobile-list,.lot-mobile-list{display:grid;gap:12px;width:100%;min-width:0}
+.tenant-mobile-card,.lot-mobile-card{min-width:0;padding:16px;border:1px solid #e4ebf0;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(16,43,70,.06)}
+.tenant-mobile-card-head,.lot-mobile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #edf1f4}
+.tenant-mobile-card-head>div,.lot-mobile-head>div{display:grid;gap:4px;min-width:0}
+.tenant-mobile-card-head b,.lot-mobile-head b{font-size:16px;color:#18334b;overflow-wrap:anywhere}
+.tenant-mobile-card-head small,.lot-mobile-head small{font-size:11px;color:#718198}
+.tenant-mobile-card dl,.lot-mobile-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.tenant-mobile-card dl>div,.lot-mobile-card dl>div{display:grid;gap:4px;min-width:0}
+.tenant-mobile-card dt,.lot-mobile-card dt{font-size:10px;color:#718198;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tenant-mobile-card dd,.lot-mobile-card dd{margin:0;font-size:13px;color:#243d53;font-weight:650;overflow-wrap:anywhere;word-break:break-word}
+.tenant-mobile-card .mobile-full-value,.lot-mobile-card .mobile-full-value{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.tenant-mobile-actions,.lot-mobile-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #edf1f4}
+.tenant-mobile-actions .btn,.lot-mobile-actions button{min-height:42px}
+.lot-mobile-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;border:1px solid #dce7eb;border-radius:9px;background:#fff;color:#087e69;font-weight:700;font-size:12px}
+.lot-mobile-actions button:hover{background:#eff8f5}
+@media(min-width:768px){.tenant-mobile-list,.lot-mobile-list{display:none}}
+@media(max-width:767px){.tenant-mobile-list,.lot-mobile-list{display:grid}.tenant-admin-header,.ledger-heading{gap:14px}.ledger-heading-actions{min-width:0}}
