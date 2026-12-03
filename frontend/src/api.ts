@@ -1,9 +1,16 @@
 // In local development, route API requests through Vite so the browser stays
 // on one origin (localhost OR 127.0.0.1) and Sanctum cookies remain first-party.
-const browserHost = typeof window !== 'undefined' ? window.location.hostname : 'localhost'
-const isLoopback = browserHost === 'localhost' || browserHost === '127.0.0.1'
 const configuredApi = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '')
-const API = isLoopback ? '' : configuredApi || 'http://localhost:8000'
+const API = (() => {
+  if (!configuredApi || typeof window === 'undefined') return ''
+  try {
+    return new URL(configuredApi, window.location.origin).origin === window.location.origin
+      ? ''
+      : configuredApi
+  } catch {
+    return configuredApi
+  }
+})()
 
 function xsrf() {
   const part = document.cookie.split('; ').find((item) => item.startsWith('XSRF-TOKEN='))
