@@ -32,8 +32,10 @@ export default defineConfig({
         ],
 
       },
-      workbox: {
-        navigateFallbackDenylist: [/^\/api\//, /^\/sanctum\//],
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
     }),
