@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api, API } from '../api'
 import { CreditCard, FileText, MessageCircle, Pencil, Users, Plus } from 'lucide-react'
@@ -18,13 +18,16 @@ type Ledger = {
   stats: { total_lots: number; rented: number; paid: number; unpaid: number; collected_centimes: number; remaining_centimes: number }
   lots: LedgerLot[]
 }
+const DEFAULT_PAID_AT = new Date().toISOString().slice(0, 10)
 const money = (c: number) => new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(c / 100)
 const date = (v: string | null) => v ? new Date(v + 'T00:00:00').toLocaleDateString('fr-FR') : '—'
 const initials = (name: string | null) => (name || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase()
 
 export default function ResidenceLedger({ residences, readOnly = false, onResidenceCreated }: { residences: ResidenceOption[]; readOnly?: boolean; onResidenceCreated?: (residence: ResidenceOption) => void }) {
-  const [residenceOptions, setResidenceOptions] = useState<ResidenceOption[]>(residences)
+  const [createdResidences, setCreatedResidences] = useState<ResidenceOption[]>([])
+  const residenceOptions = useMemo(() => [...residences, ...createdResidences.filter(created => !residences.some(residence => residence.id === created.id))], [residences, createdResidences])
   const [residenceId, setResidenceId] = useState<number>(residences[0]?.id ?? 0)
+  const activeResidenceId = residenceOptions.some(residence => residence.id === residenceId) ? residenceId : (residenceOptions[0]?.id ?? 0)
   const [modal, setModal] = useState<'residence' | 'lot' | null>(null)
   const [success, setSuccess] = useState('')
   const [residenceForm, setResidenceForm] = useState({ name: '', city: '', address: '' })
@@ -36,25 +39,23 @@ export default function ResidenceLedger({ residences, readOnly = false, onReside
   const [editing, setEditing] = useState<LedgerLot | null>(null)
   const [form, setForm] = useState({ occupancy_status: 'owner_occupied', renter_name: '', renter_phone: '', renter_email: '', payer_type: 'owner' })
   const [paying, setPaying] = useState<LedgerLot | null>(null)
-  const [payment, setPayment] = useState({ amount: '', paid_at: new Date().toISOString().slice(0, 10), method: 'bank_transfer' })
+  const [payment, setPayment] = useState({ amount: '', paid_at: DEFAULT_PAID_AT, method: 'bank_transfer' })
 
-  useEffect(() => { setResidenceOptions(residences) }, [residences])
-  useEffect(() => { if (!residenceOptions.some(r => r.id === residenceId)) setResidenceId(residenceOptions[0]?.id ?? 0) }, [residenceOptions, residenceId])
-  async function load() {
-    if (!residenceId) { setLedger(null); return }
+  const load = useCallback(async () => {
+    if (!activeResidenceId) return
     setBusy(true); setError('')
-    try { setLedger(await api<Ledger>('/api/v1/residences/' + residenceId + '/ledger')) }
+    try { setLedger(await api<Ledger>('/api/v1/residences/' + activeResidenceId + '/ledger')) }
     catch (e) { setError((e as Error).message) }
     finally { setBusy(false) }
-  }
-  useEffect(() => { void load() }, [residenceId])
+  }, [activeResidenceId])
+  useEffect(() => { if (activeResidenceId) void Promise.resolve().then(load) }, [activeResidenceId, load])
   const visible = useMemo(() => (ledger?.lots || []).filter(l => filter === 'all' || (filter === 'paid' && l.status === 'paid') || (filter === 'unpaid' && l.status !== 'paid') || (filter === 'rented' && l.occupancy_status === 'rented')), [ledger, filter])
 
   async function createResidence(e: FormEvent) {
     e.preventDefault(); setError(''); setSuccess('')
     try {
       const result = await api<{ residence: ResidenceOption }>('/api/v1/residences', { method: 'POST', body: JSON.stringify(residenceForm) })
-      setResidenceOptions(current => [...current, result.residence])
+      setCreatedResidences(current => [...current, result.residence])
       onResidenceCreated?.(result.residence)
       setResidenceId(result.residence.id)
       setResidenceForm({ name: '', city: '', address: '' })
@@ -66,7 +67,7 @@ export default function ResidenceLedger({ residences, readOnly = false, onReside
     e.preventDefault(); setError(''); setSuccess('')
     try {
       await api('/api/v1/lots', { method: 'POST', body: JSON.stringify({
-        ...lotForm, residence_id: residenceId, tantiemes: Number(lotForm.tantiemes),
+        ...lotForm, residence_id: activeResidenceId, tantiemes: Number(lotForm.tantiemes),
       }) })
       setLotForm({ reference: '', tantiemes: '', owner_name: '', owner_email: '', owner_phone: '' })
       setModal(null); setSuccess('Lot ajouté et copropriétaire associé.')
@@ -116,7 +117,7 @@ export default function ResidenceLedger({ residences, readOnly = false, onReside
     <div className="heading ledger-heading">
       <div><div className="eyebrow">Suivi locatif & financier</div><h1>Suivi par Résidence</h1><p className="muted">Propriétaires, locataires, échéances et paiements réunis dans une vue claire.</p></div>
       <div className="ledger-heading-actions">
-        <div className="field ledger-select"><label>Résidence</label><select value={residenceId} disabled={!residenceOptions.length} onChange={e => setResidenceId(Number(e.target.value))}>{!residenceOptions.length && <option value={0}>Aucune résidence</option>}{residenceOptions.map(r => <option key={r.id} value={r.id}>{r.name} · {r.city}</option>)}</select></div>
+        <div className="field ledger-select"><label>Résidence</label><select value={activeResidenceId} disabled={!residenceOptions.length} onChange={e => setResidenceId(Number(e.target.value))}>{!residenceOptions.length && <option value={0}>Aucune résidence</option>}{residenceOptions.map(r => <option key={r.id} value={r.id}>{r.name} · {r.city}</option>)}</select></div>
         {!readOnly && <div className="ledger-create-actions"><button className="btn outline" type="button" onClick={() => setModal('residence')}><Plus size={15}/> Nouvelle résidence</button><button className="btn primary" type="button" disabled={!residenceId} onClick={() => setModal('lot')}><Plus size={15}/> Ajouter un lot</button></div>}
       </div>
     </div>

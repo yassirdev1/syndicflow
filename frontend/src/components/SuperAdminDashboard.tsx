@@ -6,6 +6,8 @@ import PwaInstallPrompt from './PwaInstallPrompt'
 import ResidenceLedger from './ResidenceLedger'
 
 type PlatformUser = { id: number; name: string; email: string; is_super_admin?: boolean }
+const RENDER_TIMESTAMP = Date.now()
+
 type TenantRow = {
  id:number; syndic_name:string; owner_name:string|null; owner_email:string|null; billing_email:string|null; phone:string|null
  lot_count:number; residence_count:number; subscription_status:'trial'|'active'|'suspended'; monthly_fee_centimes:number
@@ -50,13 +52,13 @@ export default function SuperAdminDashboard({user,onLogout}:{user:PlatformUser;o
  const [form,setForm]=useState({syndic_name:'',owner_name:'',email:'',phone:'',password:'',plan:'starter',monthly_price_mad:'299',trial_ends_at:''})
  const [planForm,setPlanForm]=useState({plan:'starter',monthly_price_mad:'299',trial_ends_at:''})
 
- async function load(){setError('');try{setOverview(await api<Overview>('/api/v1/super-admin/overview'))}catch(e){setError((e as Error).message)}}
- async function loadAudit(){setAuditLoading(true);try{const r=await api<{logs:AuditLog[]}>('/api/v1/super-admin/audit-logs');setAudit(r.logs||[])}catch(e){setError((e as Error).message)}finally{setAuditLoading(false)}}
- async function inspect(id:number){setError('');try{const d=await api<Workspace>('/api/v1/super-admin/tenants/'+id);setWorkspace(d);setTab('overview');window.history.pushState({},'','/super-admin/tenants/'+id)}catch(e){setError((e as Error).message)}}
+ async function load(){try{setOverview(await api<Overview>('/api/v1/super-admin/overview'));setError('')}catch(e){setError((e as Error).message)}}
+ async function loadAudit(showLoading = true){if(showLoading)setAuditLoading(true);try{const r=await api<{logs:AuditLog[]}>('/api/v1/super-admin/audit-logs');setAudit(r.logs||[])}catch(e){setError((e as Error).message)}finally{if(showLoading)setAuditLoading(false)}}
+ async function inspect(id:number){try{const d=await api<Workspace>('/api/v1/super-admin/tenants/'+id);setWorkspace(d);setTab('overview');setError('');window.history.pushState({},'','/super-admin/tenants/'+id)}catch(e){setError((e as Error).message)}}
  function back(){setWorkspace(null);window.history.pushState({},'','/super-admin')}
- useEffect(()=>{void load();const m=window.location.pathname.match(/^\/super-admin\/tenants\/(\d+)$/);if(m)void inspect(Number(m[1]))},[])
- useEffect(()=>{if(view==='audit'&&!workspace)void loadAudit()},[view,workspace])
- const filtered=useMemo(()=>{const rows=overview?.tenants||[];const cutoff=Date.now()+7*24*60*60*1000;return rows.filter(t=>(t.syndic_name+' '+(t.owner_name||'')+' '+(t.owner_email||'')+' '+(t.billing_email||'')).toLowerCase().includes(search.toLowerCase())&&(statusFilter==='all'||t.subscription_status===statusFilter)&&(planFilter==='all'||t.plan===planFilter)&&(!expiringOnly||(t.subscription_status==='trial'&&!!t.trial_ends_at&&Date.parse(t.trial_ends_at)>=Date.now()&&Date.parse(t.trial_ends_at)<=cutoff)))},[overview,search,statusFilter,planFilter,expiringOnly])
+ useEffect(()=>{void Promise.resolve().then(()=>{void load();const m=window.location.pathname.match(/^\/super-admin\/tenants\/(\d+)$/);if(m)void inspect(Number(m[1]))})},[])
+ useEffect(()=>{if(view==='audit'&&!workspace)void Promise.resolve().then(async()=>{try{const r=await api<{logs:AuditLog[]}>('/api/v1/super-admin/audit-logs');setAudit(r.logs||[])}catch(e){setError((e as Error).message)}})},[view,workspace])
+ const filtered=useMemo(()=>{const rows=overview?.tenants||[];const cutoff=RENDER_TIMESTAMP+7*24*60*60*1000;return rows.filter(t=>(t.syndic_name+' '+(t.owner_name||'')+' '+(t.owner_email||'')+' '+(t.billing_email||'')).toLowerCase().includes(search.toLowerCase())&&(statusFilter==='all'||t.subscription_status===statusFilter)&&(planFilter==='all'||t.plan===planFilter)&&(!expiringOnly||(t.subscription_status==='trial'&&!!t.trial_ends_at&&Date.parse(t.trial_ends_at)>=RENDER_TIMESTAMP&&Date.parse(t.trial_ends_at)<=cutoff)))},[overview,search,statusFilter,planFilter,expiringOnly])
  const plans=useMemo(()=>Array.from(new Set((overview?.tenants||[]).map(t=>t.plan).filter(Boolean))),[overview])
 
  async function changeStatus(t:TenantRow){const next=t.subscription_status==='active'?'suspended':'active';if(!window.confirm((next==='suspended'?'Suspendre':'Activer')+' '+t.syndic_name+' ?'))return;setBusy(t.id);try{await api('/api/v1/super-admin/tenants/'+t.id+'/subscription',{method:'PATCH',body:JSON.stringify({status:next})});await load();if(workspace?.tenant.id===t.id)await inspect(t.id)}catch(e){setError((e as Error).message)}finally{setBusy(null)}}

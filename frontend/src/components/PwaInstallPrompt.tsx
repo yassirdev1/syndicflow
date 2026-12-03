@@ -17,14 +17,11 @@ function isStandalone() {
 
 export default function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
-  const [ios, setIos] = useState(false)
+  const ios = isIosDevice()
   const [showIosHelp, setShowIosHelp] = useState(false)
-  const [installed, setInstalled] = useState(false)
+  const [installed, setInstalled] = useState(isStandalone())
 
   useEffect(() => {
-    setIos(isIosDevice())
-    setInstalled(isStandalone())
-
     const onBeforeInstall = (event: Event) => {
       event.preventDefault()
       setInstallEvent(event as InstallPromptEvent)
